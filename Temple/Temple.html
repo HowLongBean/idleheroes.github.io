@@ -233,8 +233,8 @@
         const lines = [`最少重置：${plan.resetCount} 次`];
         if (!plan.steps.length) lines.push("目前角色已滿足需求，無需操作。");
         plan.steps.forEach(({ action, rank, id }, index) => {
-          const verb = action === "reset" ? "重置" : "製作 New";
-          lines.push(`${index + 1}. ${verb} ${RANK_COSTS[rank].name} 角色 (${id})`);
+          const verb = action === "reset" ? "重置" : "製作";
+          lines.push(`${index + 1}. ${verb} ${RANK_COSTS[rank].name} (飛${rank + 1}) 角色 (${id})`);
         });
         lines.push(`完成殿堂等級${targetLevel.value}配置: ${plan.finalCounts.join(", ")}`);
         result.value = lines.join("\n");
