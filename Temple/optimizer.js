@@ -11,7 +11,7 @@ function sphereExchange(balance) {
     exchange[material] = Math.ceil(Math.max(0, -balance[material]) / SPHERE_VALUE);
     total += exchange[material];
   }
-  return { exchange, missingSpheres: Math.max(0, total - (balance.星空星輝 ?? 0)) };
+  return { exchange, missingSpheres: Math.max(0, total - (balance.時空星輝 ?? 0)) };
 }
 
 function canCover(balance) {
@@ -45,7 +45,7 @@ function minimumRefunds(balance, rank) {
   let high = Math.max(0, ...MATERIALS.map(material =>
     Math.ceil(-balance[material] / CHARACTER_COSTS[rank][material])
   ));
-  if (!balance.星空星輝) return high;
+  if (!balance.時空星輝) return high;
 
   // 同階退款越多，所需星輝只會減少；在不使用星輝的上限內找最小值。
   let low = 0;
