@@ -55,6 +55,9 @@
         overflow-wrap: anywhere;
       }
       td.missing { color: #aab8cd; font-size: clamp(.75rem, 3.5vw, 1rem); }
+      .rank-balances { color: #fff; font-weight: 600; }
+      .rank-balances .fulfilled { color: #50ff88; }
+      .rank-balances .shortfall { color: #ff5868; }
     </style>
   </head>
   <body>
@@ -103,6 +106,7 @@
         <table class="character-resources" aria-label="角色數量">
           <tbody>
             <tr></tr>
+            <tr class="rank-balances" aria-label="各階角色差額" aria-live="polite"></tr>
           </tbody>
         </table>
         <table class="additional-resources" aria-label="其他資源數量">
@@ -121,6 +125,7 @@
       const quantities = document.querySelectorAll(".requirements td");
       const resourceTable = document.querySelector(".character-resources");
       const resourceRow = resourceTable.tBodies[0].rows[0];
+      const balanceRow = resourceTable.querySelector(".rank-balances");
 
       function createResourceInput(icon, max) {
         const input = document.createElement("input");
@@ -144,7 +149,9 @@
       resourceTable.prepend(document.querySelector(".requirements thead").cloneNode(true));
       for (const icon of resourceTable.querySelectorAll("img")) {
         resourceRow.insertCell().append(createResourceInput(icon, 99));
+        balanceRow.insertCell();
       }
+      const characterInputs = resourceRow.querySelectorAll("input");
 
       for (const row of document.querySelectorAll(".additional-resources tr")) {
         row.insertCell().append(createResourceInput(row.querySelector("img"), 0xFFFFFFFFFFFFFFFF));
@@ -155,6 +162,34 @@
       }
       targetLevel.value = "21";
 
+      function showRankBalances() {
+        const requirements = REQUIREMENTS_BY_LEVEL[targetLevel.value];
+        let surplus = 0;
+        for (let i = requirements.length - 1; i >= 0; i--) {
+          const required = requirements[i];
+          const cell = balanceRow.cells[i];
+          if (required === null || (surplus === null && required !== 0)) {
+            cell.textContent = "未填寫";
+            cell.className = "missing";
+            surplus = null;
+            continue;
+          }
+
+          const owned = Number(characterInputs[i].value);
+          if (required === 0) {
+            cell.textContent = "0";
+            cell.className = "";
+            if (surplus !== null) surplus += owned;
+            continue;
+          }
+
+          const difference = owned + surplus - required;
+          cell.textContent = difference < 0 ? difference : required;
+          cell.className = difference < 0 ? "shortfall" : "fulfilled";
+          surplus = Math.max(0, difference);
+        }
+      }
+
       function showRequirements() {
         const amounts = REQUIREMENTS_BY_LEVEL[targetLevel.value];
         quantities.forEach((cell, index) => {
@@ -162,8 +197,10 @@
           cell.textContent = amount ?? "未填寫";
           cell.classList.toggle("missing", amount === null);
         });
+        showRankBalances();
       }
 
+      resourceRow.addEventListener("input", showRankBalances);
       targetLevel.addEventListener("change", showRequirements);
       showRequirements();
     </script>
