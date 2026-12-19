@@ -9,11 +9,15 @@ while scrolling. Its links, in order, are:
 - [Home](index.html)
 - [Cloud Island simulator](Cloud/CloudIsland.html)
 - [Interactive skill tree](Imprint/imprint.html)
-- [Ascension calculator](Temple/Temple.html) (placeholder)
+- [Ascension calculator](Temple/Temple.html)
 
 Navigation uses relative URLs to support both user and project GitHub Pages sites.
 All pages share [site-navigation.css](site-navigation.css); the menu works without
 JavaScript.
+
+Edit [requirements.js](Temple/requirements.js) to set material counts for each
+Temple level (1–30, default 21). Follow the column order in the file. Use `null`
+for unknown counts and `0` for materials that are not required.
 
 Cloud Island share links point to
 https://howlongbean.github.io/idleheroes.github.io/Cloud/CloudIsland.html

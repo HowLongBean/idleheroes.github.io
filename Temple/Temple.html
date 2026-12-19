@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="放置英雄飛升計算器，計算功能尚未開放。">
+    <meta name="description" content="選擇目標殿堂等級，查看飛升所需的各項材料數量。">
     <title>飛升計算器</title>
     <link rel="stylesheet" href="../site-navigation.css">
     <style>
@@ -16,10 +16,45 @@
 
       * { box-sizing: border-box; }
       body { margin: 0; }
-      main { max-width: 960px; margin: auto; padding: 64px 24px; }
-      .eyebrow { color: #94bbff; letter-spacing: .12em; font-size: .8rem; }
-      h1 { margin: 12px 0; font-size: clamp(1.8rem, 5vw, 2.5rem); }
-      .description { color: #aab8cd; line-height: 1.6; }
+      main { max-width: 960px; margin: auto; padding: 32px 24px; }
+      .requirements, .known-resources { max-width: 540px; }
+      .known-resources h2 { margin: 24px 0 0; font: inherit; }
+      label { display: flex; align-items: center; gap: 16px; }
+      select, input {
+        border: 1px solid #526583;
+        border-radius: 8px;
+        background: #142035;
+        color: inherit;
+        font: inherit;
+      }
+      select { min-width: 96px; padding: 10px 12px; }
+      input {
+        width: 100%;
+        padding: 8px 2px;
+        background: #101827;
+        text-align: center;
+        appearance: textfield;
+      }
+      input::-webkit-inner-spin-button,
+      input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+      table {
+        width: 100%;
+        table-layout: fixed;
+        margin-top: 16px;
+        border-spacing: 0;
+        border: 1px solid #34445e;
+        border-radius: 10px;
+        background: #142035;
+      }
+      th, td { padding: 10px 3px; text-align: center; }
+      thead + tbody td, tr + tr > * { border-top: 1px solid #34445e; }
+      .additional-resources th { width: calc(100% / 6); }
+      img { display: block; width: 48px; max-width: 100%; margin: auto; }
+      td {
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+      td.missing { color: #aab8cd; font-size: clamp(.75rem, 3.5vw, 1rem); }
     </style>
   </head>
   <body>
@@ -43,9 +78,94 @@
       <span class="site-name">Idle Heroes</span>
     </header>
     <main>
-      <p class="eyebrow">IDLE HEROES TOOLS</p>
-      <h1>飛升計算器</h1>
-      <p class="description">計算功能尚未開放。</p>
+      <section class="requirements">
+        <label>目標殿堂等級
+          <select id="target-level"></select>
+        </label>
+        <table aria-label="飛升材料需求數量">
+          <thead>
+            <tr>
+              <th scope="col"><img src="./Icons/Origin.png" alt="Origin"></th>
+              <th scope="col"><img src="./Icons/Surge.png" alt="Surge"></th>
+              <th scope="col"><img src="./Icons/Chaos.png" alt="Chaos"></th>
+              <th scope="col"><img src="./Icons/Core.png" alt="Core"></th>
+              <th scope="col"><img src="./Icons/Polystar.png" alt="Polystar"></th>
+              <th scope="col"><img src="./Icons/Nirvana.png" alt="Nirvana"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="known-resources">
+        <h2>已知資源</h2>
+        <table class="character-resources" aria-label="角色數量">
+          <tbody>
+            <tr></tr>
+          </tbody>
+        </table>
+        <table class="additional-resources" aria-label="其他資源數量">
+          <tbody>
+            <tr><th scope="row"><img src="./Icons/AuroraGem.png" alt="AuroraGem"></th></tr>
+            <tr><th scope="row"><img src="./Icons/SpiritveinShard.png" alt="SpiritveinShard"></th></tr>
+            <tr><th scope="row"><img src="./Icons/Crystal.png" alt="Crystal"></th></tr>
+            <tr><th scope="row"><img src="./Icons/StellarShard.png" alt="StellarShard"></th></tr>
+          </tbody>
+        </table>
+      </section>
     </main>
+    <script src="./requirements.js"></script>
+    <script>
+      const targetLevel = document.getElementById("target-level");
+      const quantities = document.querySelectorAll(".requirements td");
+      const resourceTable = document.querySelector(".character-resources");
+      const resourceRow = resourceTable.tBodies[0].rows[0];
+
+      function createResourceInput(icon, max) {
+        const input = document.createElement("input");
+        input.type = "number";
+        input.inputMode = "numeric";
+        input.min = "0";
+        input.max = String(max);
+        input.defaultValue = "0";
+        input.setAttribute("aria-label", `${icon.alt} 已知數量`);
+        input.addEventListener("input", () => {
+          if (input.validity.rangeOverflow) input.value = input.max;
+          if (input.validity.rangeUnderflow) input.value = input.min;
+          if (input.validity.stepMismatch) input.value = Math.trunc(input.valueAsNumber);
+        });
+        input.addEventListener("blur", () => {
+          if (input.value === "") input.value = input.defaultValue;
+        });
+        return input;
+      }
+
+      resourceTable.prepend(document.querySelector(".requirements thead").cloneNode(true));
+      for (const icon of resourceTable.querySelectorAll("img")) {
+        resourceRow.insertCell().append(createResourceInput(icon, 99));
+      }
+
+      for (const row of document.querySelectorAll(".additional-resources tr")) {
+        row.insertCell().append(createResourceInput(row.querySelector("img"), 0xFFFFFFFFFFFFFFFF));
+      }
+
+      for (let level = 30; level >= 1; level--) {
+        targetLevel.add(new Option(level, level));
+      }
+      targetLevel.value = "21";
+
+      function showRequirements() {
+        const amounts = REQUIREMENTS_BY_LEVEL[targetLevel.value];
+        quantities.forEach((cell, index) => {
+          const amount = amounts[index];
+          cell.textContent = amount ?? "未填寫";
+          cell.classList.toggle("missing", amount === null);
+        });
+      }
+
+      targetLevel.addEventListener("change", showRequirements);
+      showRequirements();
+    </script>
   </body>
 </html>
