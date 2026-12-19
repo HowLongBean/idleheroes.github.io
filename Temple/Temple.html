@@ -16,16 +16,23 @@
 
       * { box-sizing: border-box; }
       body { margin: 0; }
-      main { max-width: 960px; margin: auto; padding: 32px 24px; }
-      .requirements, .known-resources { max-width: 540px; }
-      .known-resources header {
+      main {
+        --gap: clamp(10px, 3vw, 16px);
+        width: calc(100% - 32px);
+        max-width: 540px;
+        margin: clamp(16px, 5vw, 32px) auto;
+      }
+      label, .known-resources header {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
+        gap: var(--gap);
+      }
+      .known-resources header {
         justify-content: space-between;
-        margin-top: 24px;
+        margin-top: clamp(16px, 4.5vw, 24px);
       }
       .known-resources h2 { margin: 0; font: inherit; }
-      label { display: flex; align-items: center; gap: 16px; }
       select, input, button {
         border: 1px solid #526583;
         border-radius: 8px;
@@ -47,7 +54,7 @@
       input::-webkit-outer-spin-button { appearance: none; margin: 0; }
       table, #optimization-result {
         width: 100%;
-        margin-top: 16px;
+        margin-top: var(--gap);
         border: 1px solid #34445e;
         border-radius: 10px;
         background: #142035;
@@ -55,15 +62,15 @@
       table { table-layout: fixed; border-spacing: 0; }
       #optimization-result {
         display: block;
-        padding: 16px;
+        padding: var(--gap);
         line-height: 1.6;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
       }
-      th, td { padding: 10px 3px; text-align: center; }
+      th, td { padding: clamp(6px, 2vw, 10px) 3px; text-align: center; }
       thead + tbody td, tr + tr > * { border-top: 1px solid #34445e; }
       .additional-resources th { width: calc(100% / 6); }
-      img { display: block; width: 48px; max-width: 100%; margin: auto; }
+      img { display: block; width: clamp(32px, 10vw, 48px); max-width: 100%; margin: auto; }
       td {
         font-variant-numeric: tabular-nums;
         overflow-wrap: anywhere;
