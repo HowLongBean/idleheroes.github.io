@@ -1,5 +1,23 @@
 const CHARACTER_COSTS = RANK_COSTS.map((_, index) => getUpgradeCost(0, index + 1));
 const MATERIALS = Object.keys(CHARACTER_COSTS[0]);
+const SPHERE_VALUE = 250_000;
+const SPHERE_MATERIALS = ["時空結晶", "星辰碎片"];
+
+function sphereExchange(balance) {
+  const exchange = {};
+  let total = 0;
+  for (const material of SPHERE_MATERIALS) {
+    // 每個星輝只能兌換一種材料，兩項缺額必須分別進位。
+    exchange[material] = Math.ceil(Math.max(0, -balance[material]) / SPHERE_VALUE);
+    total += exchange[material];
+  }
+  return { exchange, missingSpheres: Math.max(0, total - (balance.星空星輝 ?? 0)) };
+}
+
+function canCover(balance) {
+  return balance.神能光玉 >= 0 && balance.靈脈碎片 >= 0 &&
+    sphereExchange(balance).missingSpheres === 0;
+}
 
 function applyCost(resources, rank, count) {
   for (const material of MATERIALS) {
@@ -23,6 +41,24 @@ function rankShortfalls(required, owned) {
   return missing;
 }
 
+function minimumRefunds(balance, rank) {
+  let high = Math.max(0, ...MATERIALS.map(material =>
+    Math.ceil(-balance[material] / CHARACTER_COSTS[rank][material])
+  ));
+  if (!balance.星空星輝) return high;
+
+  // 同階退款越多，所需星輝只會減少；在不使用星輝的上限內找最小值。
+  let low = 0;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    const refunded = { ...balance };
+    applyCost(refunded, rank, mid);
+    if (canCover(refunded)) high = mid;
+    else low = mid + 1;
+  }
+  return low;
+}
+
 function findMinimumResets(required, owned, resources) {
   const resets = required.map(() => 0);
   let best;
@@ -36,17 +72,16 @@ function findMinimumResets(required, owned, resources) {
     if (difference < 0) applyCost(balance, rank, difference);
 
     // 低階退款不會高於本階，故即使全用本階退款也至少要重置這麼多次。
-    const needed = Math.max(0, ...MATERIALS.map(material =>
-      Math.ceil(-balance[material] / CHARACTER_COSTS[rank][material])
-    ));
+    const needed = minimumRefunds(balance, rank);
     if (count + needed >= bestCount) return;
 
     const lowerDemand = required.slice(0, rank).reduce((sum, value) => sum + value, 0);
     const unused = Math.min(maxResets, Math.max(0, surplus - lowerDemand));
     if (surplus >= lowerDemand && needed <= unused) {
       bestCount = count + needed;
-      best = resets.slice();
-      best[rank] = needed;
+      applyCost(balance, rank, needed);
+      best = { resets: resets.slice(), exchange: sphereExchange(balance).exchange };
+      best.resets[rank] = needed;
       return;
     }
     if (rank === 0) return;
@@ -70,14 +105,17 @@ function optimizeTemple(required, owned, resources) {
   for (let i = 0; i < required.length; i++) {
     applyCost(balance, i, owned[i] - required[i]);
   }
-  if (MATERIALS.some(material => balance[material] < 0)) {
+  if (!canCover(balance)) {
     const shortages = {};
     for (const material of MATERIALS) shortages[material] = Math.max(0, -balance[material]);
-    return { shortages };
+    return { shortages, missingSpheres: sphereExchange(balance).missingSpheres };
   }
 
-  const resets = findMinimumResets(required, owned, resources);
+  const { resets, exchange } = findMinimumResets(required, owned, resources);
   const available = { ...resources };
+  for (const material of SPHERE_MATERIALS) {
+    available[material] += exchange[material] * SPHERE_VALUE;
+  }
   const remaining = owned.slice();
   const finalCounts = owned.slice();
   const steps = [];
@@ -120,5 +158,5 @@ function optimizeTemple(required, owned, resources) {
       useAvailableResources();
     }
   }
-  return { steps, finalCounts, resetCount: resets.reduce((sum, n) => sum + n, 0) };
+  return { steps, finalCounts, exchange, resetCount: resets.reduce((sum, n) => sum + n, 0) };
 }

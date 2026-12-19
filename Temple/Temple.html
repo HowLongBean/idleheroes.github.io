@@ -139,6 +139,7 @@
             <tr><th scope="row"><img src="./Icons/SpiritveinShard.png" alt="靈脈碎片"></th></tr>
             <tr><th scope="row"><img src="./Icons/Crystal.png" alt="時空結晶"></th></tr>
             <tr><th scope="row"><img src="./Icons/StellarShard.png" alt="星辰碎片"></th></tr>
+            <tr><th scope="row"><img src="./Icons/Sphere.png" alt="星空星輝"></th></tr>
           </tbody>
         </table>
         <output id="optimization-result" aria-label="最佳化結果">按下「計算最佳化」後，結果將顯示於此。</output>
@@ -226,11 +227,18 @@
         const plan = optimizeTemple(required, readCharacters(), resources);
         if (plan.shortages) {
           const lines = MATERIALS.map(name => `${name}：${plan.shortages[name].toLocaleString("zh-TW")}`);
-          result.value = ["資源不足，尚缺：", ...lines].join("\n");
+          if (SPHERE_MATERIALS.some(name => plan.shortages[name] > 0)) {
+            lines.push(`若用星空星輝補足時空結晶與星辰碎片，尚缺 ${plan.missingSpheres.toLocaleString("zh-TW")} 個星空星輝。`);
+          }
+          result.value = ["資源不足，尚缺（未兌換星空星輝）：", ...lines].join("\n");
           return;
         }
 
         const lines = [`最少重置：${plan.resetCount} 次`];
+        for (const name of SPHERE_MATERIALS) {
+          const count = plan.exchange[name];
+          if (count > 0) lines.push(`用 ${count} 個星空星輝兌換 ${(count * SPHERE_VALUE).toLocaleString("zh-TW")} ${name}`);
+        }
         if (!plan.steps.length) lines.push("目前角色已滿足需求，無需操作。");
         plan.steps.forEach(({ action, rank, id }, index) => {
           const verb = action === "reset" ? "重置" : "製作";
