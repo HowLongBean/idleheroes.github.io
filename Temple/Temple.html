@@ -18,16 +18,24 @@
       body { margin: 0; }
       main { max-width: 960px; margin: auto; padding: 32px 24px; }
       .requirements, .known-resources { max-width: 540px; }
-      .known-resources h2 { margin: 24px 0 0; font: inherit; }
+      .known-resources header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 24px;
+      }
+      .known-resources h2 { margin: 0; font: inherit; }
       label { display: flex; align-items: center; gap: 16px; }
-      select, input {
+      select, input, button {
         border: 1px solid #526583;
         border-radius: 8px;
         background: #142035;
         color: inherit;
         font: inherit;
       }
-      select { min-width: 96px; padding: 10px 12px; }
+      select, button { min-width: 96px; padding: 10px 12px; }
+      button { cursor: pointer; }
+      button:hover { background: #20314c; border-color: #9fc2ff; }
       input {
         width: 100%;
         padding: 8px 2px;
@@ -37,14 +45,20 @@
       }
       input::-webkit-inner-spin-button,
       input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-      table {
+      table, #optimization-result {
         width: 100%;
-        table-layout: fixed;
         margin-top: 16px;
-        border-spacing: 0;
         border: 1px solid #34445e;
         border-radius: 10px;
         background: #142035;
+      }
+      table { table-layout: fixed; border-spacing: 0; }
+      #optimization-result {
+        display: block;
+        padding: 16px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
       th, td { padding: 10px 3px; text-align: center; }
       thead + tbody td, tr + tr > * { border-top: 1px solid #34445e; }
@@ -102,7 +116,10 @@
         </table>
       </section>
       <section class="known-resources">
-        <h2>已知資源</h2>
+        <header>
+          <h2>已知資源</h2>
+          <button type="button" id="optimize" aria-controls="optimization-result">計算最佳化</button>
+        </header>
         <table class="character-resources" aria-label="角色數量">
           <tbody>
             <tr></tr>
@@ -117,15 +134,18 @@
             <tr><th scope="row"><img src="./Icons/StellarShard.png" alt="StellarShard"></th></tr>
           </tbody>
         </table>
+        <output id="optimization-result" aria-label="最佳化結果">按下「計算最佳化」後，結果將顯示於此。</output>
       </section>
     </main>
     <script src="./requirements.js"></script>
+    <script src="./optimizer.js"></script>
     <script>
       const targetLevel = document.getElementById("target-level");
       const quantities = document.querySelectorAll(".requirements td");
       const resourceTable = document.querySelector(".character-resources");
       const resourceRow = resourceTable.tBodies[0].rows[0];
       const balanceRow = resourceTable.querySelector(".rank-balances");
+      const result = document.getElementById("optimization-result");
 
       function createResourceInput(icon, max) {
         const input = document.createElement("input");
@@ -134,6 +154,7 @@
         input.min = "0";
         input.max = String(max);
         input.defaultValue = "0";
+        input.name = icon.alt;
         input.setAttribute("aria-label", `${icon.alt} 已知數量`);
         input.addEventListener("input", () => {
           if (input.validity.rangeOverflow) input.value = input.max;
@@ -162,32 +183,54 @@
       }
       targetLevel.value = "21";
 
+      function readCharacters() {
+        return Array.from(characterInputs, input => Number(input.value));
+      }
+
       function showRankBalances() {
         const requirements = REQUIREMENTS_BY_LEVEL[targetLevel.value];
-        let surplus = 0;
-        for (let i = requirements.length - 1; i >= 0; i--) {
+        const missing = rankShortfalls(requirements, readCharacters());
+        for (let i = 0; i < requirements.length; i++) {
           const required = requirements[i];
           const cell = balanceRow.cells[i];
-          if (required === null || (surplus === null && required !== 0)) {
+          if (missing[i] === null) {
             cell.textContent = "未填寫";
             cell.className = "missing";
-            surplus = null;
-            continue;
+          } else if (missing[i] > 0) {
+            cell.textContent = -missing[i];
+            cell.className = "shortfall";
+          } else {
+            cell.textContent = required;
+            cell.className = required === 0 ? "" : "fulfilled";
           }
-
-          const owned = Number(characterInputs[i].value);
-          if (required === 0) {
-            cell.textContent = "0";
-            cell.className = "";
-            if (surplus !== null) surplus += owned;
-            continue;
-          }
-
-          const difference = owned + surplus - required;
-          cell.textContent = difference < 0 ? difference : required;
-          cell.className = difference < 0 ? "shortfall" : "fulfilled";
-          surplus = Math.max(0, difference);
         }
+      }
+
+      function showOptimization() {
+        const required = REQUIREMENTS_BY_LEVEL[targetLevel.value];
+        if (required.includes(null)) {
+          result.value = "目標殿堂等級的需求尚未填寫完整，無法計算。";
+          return;
+        }
+        const resources = {};
+        for (const input of document.querySelectorAll(".additional-resources input")) {
+          resources[input.name] = Number(input.value);
+        }
+        const plan = optimizeTemple(required, readCharacters(), resources);
+        if (plan.shortages) {
+          const lines = MATERIALS.map(name => `${name}：${plan.shortages[name].toLocaleString("zh-TW")}`);
+          result.value = ["資源不足，尚缺：", ...lines].join("\n");
+          return;
+        }
+
+        const lines = [`最少重置：${plan.resetCount} 次`];
+        if (!plan.steps.length) lines.push("目前角色已滿足需求，無需操作。");
+        plan.steps.forEach(({ action, rank, id }, index) => {
+          const verb = action === "reset" ? "重置" : "製作 New";
+          lines.push(`${index + 1}. ${verb} ${RANK_COSTS[rank].name} 角色 (${id})`);
+        });
+        lines.push(`完成殿堂等級${targetLevel.value}配置: ${plan.finalCounts.join(", ")}`);
+        result.value = lines.join("\n");
       }
 
       function showRequirements() {
@@ -200,6 +243,7 @@
         showRankBalances();
       }
 
+      document.getElementById("optimize").addEventListener("click", showOptimization);
       resourceRow.addEventListener("input", showRankBalances);
       targetLevel.addEventListener("change", showRequirements);
       showRequirements();
