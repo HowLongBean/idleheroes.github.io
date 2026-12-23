@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Idle Heroes: Train.">
+    <meta name="description" content="Idle Heroes: Treasure Train.">
     <title>珍寶列車</title>
     <link rel="stylesheet" href="../site-navigation.css">
     <style>
@@ -84,6 +84,16 @@
         margin-bottom: 16px;
       }
       .dialog-header h2 { margin: 0; font-size: 1.25rem; }
+      .drag-hint { margin: 0 0 12px; color: #aab8cd; }
+      .drag-handle {
+        min-width: 0;
+        padding: 10px 14px;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+      }
+      #selected-table .dragging { background: #2c4265; }
+      #selected-table .dragging .drag-handle { cursor: grabbing; }
     </style>
   </head>
   <body>
@@ -108,7 +118,6 @@
       <span class="site-name">Idle Heroes</span>
     </header>
     <main>
-      <h1>珍寶列車</h1>
       <div class="filters">
         <label>強化範圍
           <select id="scope-filter"><option value="">全部</option></select>
@@ -140,6 +149,7 @@
           <h2 id="selected-title"></h2>
           <button type="button" id="close-selected" autofocus>關閉</button>
         </div>
+        <p class="drag-hint">拖動左側的 ☰ 可調整順序。</p>
         <div class="table-scroll">
           <table id="selected-table" aria-labelledby="selected-title"></table>
         </div>
@@ -199,31 +209,102 @@
         treasureCount.textContent = `顯示 ${visible} / ${entries.length} 筆`;
       }
 
-      // 選取狀態不受過濾影響，被過濾隱藏的列仍算已選取。
-      function selectedRows() {
-        return Array.from(treasureRows.rows).filter(row => row.getAttribute("aria-selected") === "true");
-      }
+      // 已選取的列，依彈出視窗的顯示順序排列；新選取的排在最後。
+      // 不受過濾影響，被過濾隱藏的列仍算已選取。
+      let selectedRows = [];
 
       function toggleRow(row) {
-        row.setAttribute("aria-selected", String(row.getAttribute("aria-selected") !== "true"));
-        const count = selectedRows().length;
-        showSelected.textContent = `已選取（${count}）`;
-        showSelected.disabled = count === 0;
+        const selected = !selectedRows.includes(row);
+        selectedRows = selected ? [...selectedRows, row] : selectedRows.filter(other => other !== row);
+        row.setAttribute("aria-selected", String(selected));
+        showSelected.textContent = `已選取（${selectedRows.length}）`;
+        showSelected.disabled = selectedRows.length === 0;
+      }
+
+      // 彈出視窗的列 → 主表格的列
+      const sourceRows = new WeakMap();
+      let drag = null;
+
+      function createDragHandle(name) {
+        const handle = document.createElement("button");
+        handle.type = "button";
+        handle.className = "drag-handle";
+        handle.textContent = "☰";
+        handle.setAttribute("aria-label", `調整「${name}」的順序，可用上下方向鍵移動`);
+        return handle;
       }
 
       function openSelected() {
-        const rows = selectedRows();
         const head = document.getElementById("treasure-head").cloneNode(true);
         head.removeAttribute("id");
+        head.rows[0].prepend(document.createElement("th"));
         const body = document.createElement("tbody");
-        for (const row of rows) {
+        for (const row of selectedRows) {
           const copy = body.insertRow();
+          sourceRows.set(copy, row);
+          copy.insertCell().append(createDragHandle(row.cells[2].textContent));
           for (const cell of row.cells) copy.append(cell.cloneNode(true));
         }
         selectedTable.replaceChildren(head, body);
-        selectedTitle.textContent = `已選取的珍寶（${rows.length}）`;
+        selectedTitle.textContent = `已選取的珍寶（${selectedRows.length}）`;
         selectedDialog.showModal();
       }
+
+      // 移動相鄰的列而不是該列本身，才不會中斷拖動或失去焦點。
+      function moveRow(row, direction) {
+        const sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
+        if (!sibling) return;
+        if (direction < 0) row.after(sibling);
+        else row.before(sibling);
+        selectedRows = Array.from(row.parentElement.rows, copy => sourceRows.get(copy));
+      }
+
+      function isPastMiddle(row, direction, y) {
+        if (!row) return false;
+        const { top, height } = row.getBoundingClientRect();
+        return direction < 0 ? y < top + height / 2 : y > top + height / 2;
+      }
+
+      function updateDrag() {
+        if (!drag) return;
+        const { row, y, startY } = drag;
+        // 往上或往下拖到視窗邊緣時自動捲動。
+        const { top, bottom } = selectedDialog.getBoundingClientRect();
+        if (y < startY && y < top + 48) selectedDialog.scrollTop -= 8;
+        else if (y > startY && y > bottom - 48) selectedDialog.scrollTop += 8;
+        while (isPastMiddle(row.previousElementSibling, -1, y)) moveRow(row, -1);
+        while (isPastMiddle(row.nextElementSibling, 1, y)) moveRow(row, 1);
+        requestAnimationFrame(updateDrag);
+      }
+
+      function endDrag() {
+        drag?.row.classList.remove("dragging");
+        drag = null;
+      }
+
+      selectedTable.addEventListener("pointerdown", event => {
+        const handle = event.target.closest(".drag-handle");
+        if (!handle || event.button !== 0 || drag) return;
+        handle.setPointerCapture(event.pointerId);
+        drag = { row: handle.closest("tr"), pointerId: event.pointerId, y: event.clientY, startY: event.clientY };
+        drag.row.classList.add("dragging");
+        requestAnimationFrame(updateDrag);
+      });
+      selectedTable.addEventListener("pointermove", event => {
+        if (event.pointerId === drag?.pointerId) drag.y = event.clientY;
+      });
+      selectedTable.addEventListener("lostpointercapture", event => {
+        if (event.pointerId === drag?.pointerId) endDrag();
+      });
+      selectedTable.addEventListener("keydown", event => {
+        const handle = event.target.closest(".drag-handle");
+        const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+        if (!handle || !direction || drag) return;
+        event.preventDefault();
+        moveRow(handle.closest("tr"), direction);
+        handle.scrollIntoView({ block: "nearest" });
+      });
+      selectedDialog.addEventListener("close", endDrag);
 
       treasureRows.addEventListener("click", event => {
         const row = event.target.closest("tr");
@@ -236,8 +317,13 @@
       });
       showSelected.addEventListener("click", openSelected);
       document.getElementById("close-selected").addEventListener("click", () => selectedDialog.close());
+      // 按下與放開都在視窗外才關閉，避免拖動時在視窗外放開而誤關。
+      let pressedBackdrop = false;
+      selectedDialog.addEventListener("pointerdown", event => {
+        pressedBackdrop = event.target === selectedDialog;
+      });
       selectedDialog.addEventListener("click", event => {
-        if (event.target === selectedDialog) selectedDialog.close();
+        if (pressedBackdrop && event.target === selectedDialog) selectedDialog.close();
       });
 
       addOptions(scopeFilter, entries.flatMap(entry => entry.scopes));
