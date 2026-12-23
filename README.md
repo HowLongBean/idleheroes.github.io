@@ -10,6 +10,7 @@ while scrolling. Its links, in order, are:
 - [Cloud Island simulator](Cloud/CloudIsland.html)
 - [Interactive skill tree](Imprint/imprint.html)
 - [Ascension calculator](Temple/Temple.html)
+- [Treasure Train](Train/Train.html)
 
 Navigation uses relative URLs to support both user and project GitHub Pages sites.
 All pages share [site-navigation.css](site-navigation.css); the menu works without
