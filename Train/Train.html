@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Idle Heroes: Train.">
-    <title>訓練</title>
+    <title>珍寶列車</title>
     <link rel="stylesheet" href="../site-navigation.css">
     <style>
       :root {
@@ -18,8 +18,42 @@
       body { margin: 0; }
       main {
         width: calc(100% - 32px);
-        max-width: 540px;
+        max-width: 960px;
         margin: clamp(16px, 5vw, 32px) auto;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 24px;
+        margin-bottom: 16px;
+      }
+      .filters label { display: flex; align-items: center; gap: 12px; }
+      select {
+        min-width: 96px;
+        padding: 10px 12px;
+        border: 1px solid #526583;
+        border-radius: 8px;
+        background: #142035;
+        color: inherit;
+        font: inherit;
+      }
+      .table-scroll { overflow-x: auto; }
+      table {
+        width: 100%;
+        min-width: 560px;
+        border: 1px solid #34445e;
+        border-radius: 10px;
+        border-spacing: 0;
+        background: #142035;
+      }
+      th, td { padding: 10px 12px; text-align: left; line-height: 1.6; }
+      th { white-space: nowrap; }
+      td img { display: block; }
+      td {
+        border-top: 1px solid #34445e;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
       }
     </style>
   </head>
@@ -45,7 +79,84 @@
       <span class="site-name">Idle Heroes</span>
     </header>
     <main>
-      <h1>訓練</h1>
+      <h1>珍寶列車</h1>
+      <div class="filters">
+        <label>強化範圍
+          <select id="scope-filter"><option value="">全部</option></select>
+        </label>
+        <label>強化內容
+          <select id="effect-filter"><option value="">全部</option></select>
+        </label>
+        <output id="treasure-count" for="scope-filter effect-filter"></output>
+      </div>
+      <div class="table-scroll">
+        <table aria-label="珍寶強化列表">
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">珍寶群組</th>
+              <th scope="col">珍寶名字</th>
+              <th scope="col">強化範圍</th>
+              <th scope="col">強化內容</th>
+            </tr>
+          </thead>
+          <tbody id="treasure-rows"></tbody>
+        </table>
+      </div>
     </main>
+    <script src="./treasures.js"></script>
+    <script>
+      const treasureRows = document.getElementById("treasure-rows");
+      const scopeFilter = document.getElementById("scope-filter");
+      const effectFilter = document.getElementById("effect-filter");
+      const treasureCount = document.getElementById("treasure-count");
+
+      // 強化範圍：每個 [] 內的文字是一個選項。
+      function parseScopes(text) {
+        return Array.from(text.matchAll(/\[([^\]]+)\]/g), match => match[1].trim());
+      }
+
+      // 強化內容：以「、」分隔多個選項，例如「生命值、攻擊」。
+      function parseEffects(text) {
+        return text.split("、").map(effect => effect.trim()).filter(Boolean);
+      }
+
+      function addOptions(select, values) {
+        for (const value of new Set(values)) select.add(new Option(value, value));
+      }
+
+      const entries = TREASURES.map(([image, ...texts]) => {
+        const row = treasureRows.insertRow();
+        const imageCell = row.insertCell();
+        if (image) {
+          const icon = document.createElement("img");
+          icon.src = image;
+          icon.alt = "";
+          icon.width = 48;
+          icon.height = 48;
+          imageCell.append(icon);
+        }
+        for (const text of texts) row.insertCell().textContent = text;
+        const [, , scope, effect] = texts;
+        return { row, scopes: parseScopes(scope), effects: parseEffects(effect) };
+      });
+
+      function applyFilters() {
+        let visible = 0;
+        for (const { row, scopes, effects } of entries) {
+          const matches = (!scopeFilter.value || scopes.includes(scopeFilter.value))
+            && (!effectFilter.value || effects.includes(effectFilter.value));
+          row.hidden = !matches;
+          if (matches) visible++;
+        }
+        treasureCount.textContent = `顯示 ${visible} / ${entries.length} 筆`;
+      }
+
+      addOptions(scopeFilter, entries.flatMap(entry => entry.scopes));
+      addOptions(effectFilter, entries.flatMap(entry => entry.effects));
+      scopeFilter.addEventListener("change", applyFilters);
+      effectFilter.addEventListener("change", applyFilters);
+      applyFilters();
+    </script>
   </body>
 </html>
