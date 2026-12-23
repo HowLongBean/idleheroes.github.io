@@ -29,7 +29,7 @@
         margin-bottom: 16px;
       }
       .filters label { display: flex; align-items: center; gap: 12px; }
-      select {
+      select, button {
         min-width: 96px;
         padding: 10px 12px;
         border: 1px solid #526583;
@@ -38,6 +38,11 @@
         color: inherit;
         font: inherit;
       }
+      button { cursor: pointer; }
+      button:hover:not(:disabled) { background: #20314c; border-color: #9fc2ff; }
+      button:disabled { cursor: not-allowed; opacity: .5; }
+      select:focus-visible, button:focus-visible { outline: 2px solid #94bbff; outline-offset: 3px; }
+      #show-selected { margin-left: auto; }
       .table-scroll { overflow-x: auto; }
       table {
         width: 100%;
@@ -55,6 +60,30 @@
         white-space: pre-line;
         overflow-wrap: anywhere;
       }
+      #treasure-rows tr { cursor: pointer; }
+      #treasure-rows tr:hover { background: #20314c; }
+      #treasure-rows tr[aria-selected="true"] { background: #2c4265; }
+      #treasure-rows tr:focus-visible { outline: 2px solid #94bbff; outline-offset: -2px; }
+      dialog {
+        width: min(960px, calc(100% - 32px));
+        max-height: 85vh;
+        max-height: 85dvh;
+        padding: 0;
+        border: 1px solid #526583;
+        border-radius: 20px;
+        background: #1a2639;
+        color: inherit;
+      }
+      dialog::backdrop { background: rgb(4 10 20 / 80%); }
+      .dialog-content { padding: clamp(16px, 3vw, 24px); }
+      .dialog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .dialog-header h2 { margin: 0; font-size: 1.25rem; }
     </style>
   </head>
   <body>
@@ -88,10 +117,11 @@
           <select id="effect-filter"><option value="">全部</option></select>
         </label>
         <output id="treasure-count" for="scope-filter effect-filter"></output>
+        <button type="button" id="show-selected" aria-haspopup="dialog" disabled>已選取（0）</button>
       </div>
       <div class="table-scroll">
         <table aria-label="珍寶強化列表">
-          <thead>
+          <thead id="treasure-head">
             <tr>
               <th scope="col"></th>
               <th scope="col">珍寶群組</th>
@@ -104,12 +134,27 @@
         </table>
       </div>
     </main>
+    <dialog id="selected-dialog" aria-labelledby="selected-title">
+      <div class="dialog-content">
+        <div class="dialog-header">
+          <h2 id="selected-title"></h2>
+          <button type="button" id="close-selected" autofocus>關閉</button>
+        </div>
+        <div class="table-scroll">
+          <table id="selected-table" aria-labelledby="selected-title"></table>
+        </div>
+      </div>
+    </dialog>
     <script src="./treasures.js"></script>
     <script>
       const treasureRows = document.getElementById("treasure-rows");
       const scopeFilter = document.getElementById("scope-filter");
       const effectFilter = document.getElementById("effect-filter");
       const treasureCount = document.getElementById("treasure-count");
+      const showSelected = document.getElementById("show-selected");
+      const selectedDialog = document.getElementById("selected-dialog");
+      const selectedTitle = document.getElementById("selected-title");
+      const selectedTable = document.getElementById("selected-table");
 
       // 強化範圍：每個 [] 內的文字是一個選項。
       function parseScopes(text) {
@@ -127,6 +172,8 @@
 
       const entries = TREASURES.map(([image, ...texts]) => {
         const row = treasureRows.insertRow();
+        row.tabIndex = 0;
+        row.setAttribute("aria-selected", "false");
         const imageCell = row.insertCell();
         if (image) {
           const icon = document.createElement("img");
@@ -151,6 +198,47 @@
         }
         treasureCount.textContent = `顯示 ${visible} / ${entries.length} 筆`;
       }
+
+      // 選取狀態不受過濾影響，被過濾隱藏的列仍算已選取。
+      function selectedRows() {
+        return Array.from(treasureRows.rows).filter(row => row.getAttribute("aria-selected") === "true");
+      }
+
+      function toggleRow(row) {
+        row.setAttribute("aria-selected", String(row.getAttribute("aria-selected") !== "true"));
+        const count = selectedRows().length;
+        showSelected.textContent = `已選取（${count}）`;
+        showSelected.disabled = count === 0;
+      }
+
+      function openSelected() {
+        const rows = selectedRows();
+        const head = document.getElementById("treasure-head").cloneNode(true);
+        head.removeAttribute("id");
+        const body = document.createElement("tbody");
+        for (const row of rows) {
+          const copy = body.insertRow();
+          for (const cell of row.cells) copy.append(cell.cloneNode(true));
+        }
+        selectedTable.replaceChildren(head, body);
+        selectedTitle.textContent = `已選取的珍寶（${rows.length}）`;
+        selectedDialog.showModal();
+      }
+
+      treasureRows.addEventListener("click", event => {
+        const row = event.target.closest("tr");
+        if (row) toggleRow(row);
+      });
+      treasureRows.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        if (!event.repeat) toggleRow(event.target.closest("tr"));
+      });
+      showSelected.addEventListener("click", openSelected);
+      document.getElementById("close-selected").addEventListener("click", () => selectedDialog.close());
+      selectedDialog.addEventListener("click", event => {
+        if (event.target === selectedDialog) selectedDialog.close();
+      });
 
       addOptions(scopeFilter, entries.flatMap(entry => entry.scopes));
       addOptions(effectFilter, entries.flatMap(entry => entry.effects));
