@@ -60,6 +60,8 @@
         white-space: pre-line;
         overflow-wrap: anywhere;
       }
+      td[data-value="1"] { color: #ff7ad9; }
+      td[data-value="2"] { color: #ffa033; }
       #treasure-rows tr { cursor: pointer; }
       #treasure-rows tr:hover { background: #20314c; }
       #treasure-rows tr[aria-selected="true"] { background: #2c4265; }
@@ -119,13 +121,16 @@
     </header>
     <main>
       <div class="filters">
-        <label>強化範圍
+        <label>價值
+          <select id="value-filter"><option value="">全部</option></select>
+        </label>
+        <label>玩法
           <select id="scope-filter"><option value="">全部</option></select>
         </label>
-        <label>強化內容
+        <label>屬性
           <select id="effect-filter"><option value="">全部</option></select>
         </label>
-        <output id="treasure-count" for="scope-filter effect-filter"></output>
+        <output id="treasure-count" for="value-filter scope-filter effect-filter"></output>
         <button type="button" id="show-selected" aria-haspopup="dialog" disabled>已選取（0）</button>
       </div>
       <div class="table-scroll">
@@ -133,10 +138,10 @@
           <thead id="treasure-head">
             <tr>
               <th scope="col"></th>
-              <th scope="col">珍寶群組</th>
-              <th scope="col">珍寶名字</th>
-              <th scope="col">強化範圍</th>
-              <th scope="col">強化內容</th>
+              <th scope="col">群組</th>
+              <th scope="col">名字</th>
+              <th scope="col">玩法</th>
+              <th scope="col">屬性</th>
             </tr>
           </thead>
           <tbody id="treasure-rows"></tbody>
@@ -158,6 +163,7 @@
     <script src="./treasures.js"></script>
     <script>
       const treasureRows = document.getElementById("treasure-rows");
+      const valueFilter = document.getElementById("value-filter");
       const scopeFilter = document.getElementById("scope-filter");
       const effectFilter = document.getElementById("effect-filter");
       const treasureCount = document.getElementById("treasure-count");
@@ -176,11 +182,14 @@
         return text.split("、").map(effect => effect.trim()).filter(Boolean);
       }
 
-      function addOptions(select, values) {
-        for (const value of new Set(values)) select.add(new Option(value, value));
+      // 珍寶價值在下拉選單中的顯示文字；未列出的數字直接顯示數字。
+      const VALUE_LABELS = { 1: "粉色", 2: "橙色" };
+
+      function addOptions(select, values, labels = {}) {
+        for (const value of new Set(values)) select.add(new Option(labels[value] ?? value, value));
       }
 
-      const entries = TREASURES.map(([image, ...texts]) => {
+      const entries = TREASURES.map(([value, image, ...texts]) => {
         const row = treasureRows.insertRow();
         row.tabIndex = 0;
         row.setAttribute("aria-selected", "false");
@@ -194,14 +203,17 @@
           imageCell.append(icon);
         }
         for (const text of texts) row.insertCell().textContent = text;
+        // 珍寶名字的顏色依珍寶價值而定；彈出視窗複製儲存格時會一併帶過去。
+        row.cells[2].dataset.value = value;
         const [, , scope, effect] = texts;
-        return { row, scopes: parseScopes(scope), effects: parseEffects(effect) };
+        return { row, value: String(value), scopes: parseScopes(scope), effects: parseEffects(effect) };
       });
 
       function applyFilters() {
         let visible = 0;
-        for (const { row, scopes, effects } of entries) {
-          const matches = (!scopeFilter.value || scopes.includes(scopeFilter.value))
+        for (const { row, value, scopes, effects } of entries) {
+          const matches = (!valueFilter.value || value === valueFilter.value)
+            && (!scopeFilter.value || scopes.includes(scopeFilter.value))
             && (!effectFilter.value || effects.includes(effectFilter.value));
           row.hidden = !matches;
           if (matches) visible++;
@@ -326,8 +338,10 @@
         if (pressedBackdrop && event.target === selectedDialog) selectedDialog.close();
       });
 
+      addOptions(valueFilter, entries.map(entry => entry.value).sort((a, b) => a - b), VALUE_LABELS);
       addOptions(scopeFilter, entries.flatMap(entry => entry.scopes));
       addOptions(effectFilter, entries.flatMap(entry => entry.effects));
+      valueFilter.addEventListener("change", applyFilters);
       scopeFilter.addEventListener("change", applyFilters);
       effectFilter.addEventListener("change", applyFilters);
       applyFilters();
