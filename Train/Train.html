@@ -29,6 +29,8 @@
         margin-bottom: 16px;
       }
       .filters label { display: flex; align-items: center; gap: 12px; }
+      .filters input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: #94bbff; }
+      .filters label:has(input) { gap: 8px; cursor: pointer; }
       select, button {
         min-width: 96px;
         padding: 10px 12px;
@@ -41,7 +43,7 @@
       button { cursor: pointer; }
       button:hover:not(:disabled) { background: #20314c; border-color: #9fc2ff; }
       button:disabled { cursor: not-allowed; opacity: .5; }
-      select:focus-visible, button:focus-visible { outline: 2px solid #94bbff; outline-offset: 3px; }
+      select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #94bbff; outline-offset: 3px; }
       #show-selected { margin-left: auto; }
       .table-scroll { overflow-x: auto; }
       table {
@@ -130,7 +132,11 @@
         <label>屬性
           <select id="effect-filter"><option value="">全部</option></select>
         </label>
-        <output id="treasure-count" for="value-filter scope-filter effect-filter"></output>
+        <output id="treasure-count" for="value-filter scope-filter effect-filter show-regular show-festival"></output>
+      </div>
+      <div class="filters">
+        <label><input type="checkbox" id="show-regular" checked>常規珍寶</label>
+        <label><input type="checkbox" id="show-festival" checked>節日珍寶</label>
         <button type="button" id="show-selected" aria-haspopup="dialog" disabled>已選取（0）</button>
       </div>
       <div class="table-scroll">
@@ -166,6 +172,8 @@
       const valueFilter = document.getElementById("value-filter");
       const scopeFilter = document.getElementById("scope-filter");
       const effectFilter = document.getElementById("effect-filter");
+      const showRegular = document.getElementById("show-regular");
+      const showFestival = document.getElementById("show-festival");
       const treasureCount = document.getElementById("treasure-count");
       const showSelected = document.getElementById("show-selected");
       const selectedDialog = document.getElementById("selected-dialog");
@@ -189,7 +197,8 @@
         for (const value of new Set(values)) select.add(new Option(labels[value] ?? value, value));
       }
 
-      const entries = TREASURES.map(([value, image, ...texts]) => {
+      // toggle：控制該筆資料是否顯示的 checkbox。
+      function createEntry([value, image, ...texts], toggle) {
         const row = treasureRows.insertRow();
         row.tabIndex = 0;
         row.setAttribute("aria-selected", "false");
@@ -206,13 +215,19 @@
         // 珍寶名字的顏色依珍寶價值而定；彈出視窗複製儲存格時會一併帶過去。
         row.cells[2].dataset.value = value;
         const [, , scope, effect] = texts;
-        return { row, value: String(value), scopes: parseScopes(scope), effects: parseEffects(effect) };
-      });
+        return { row, toggle, value: String(value), scopes: parseScopes(scope), effects: parseEffects(effect) };
+      }
+
+      const entries = [
+        ...REGULAR_TREASURE.map(treasure => createEntry(treasure, showRegular)),
+        ...FESTIVAL_TREASURE.map(treasure => createEntry(treasure, showFestival)),
+      ];
 
       function applyFilters() {
         let visible = 0;
-        for (const { row, value, scopes, effects } of entries) {
-          const matches = (!valueFilter.value || value === valueFilter.value)
+        for (const { row, toggle, value, scopes, effects } of entries) {
+          const matches = toggle.checked
+            && (!valueFilter.value || value === valueFilter.value)
             && (!scopeFilter.value || scopes.includes(scopeFilter.value))
             && (!effectFilter.value || effects.includes(effectFilter.value));
           row.hidden = !matches;
@@ -344,6 +359,8 @@
       valueFilter.addEventListener("change", applyFilters);
       scopeFilter.addEventListener("change", applyFilters);
       effectFilter.addEventListener("change", applyFilters);
+      showRegular.addEventListener("change", applyFilters);
+      showFestival.addEventListener("change", applyFilters);
       applyFilters();
     </script>
   </body>
