@@ -374,6 +374,7 @@
     <script>
       // 直接調整陣列項目的位置即可改變顯示順序；程式不會重新排序。
       const landlordImages = [
+        { filename: "leosvargen_trans.png", name: "Leosvargen" },
         { filename: "lethia_trans.png", name: "Lethia" },
         { filename: "erskor_trans.png", name: "Erskor" },
         { filename: "umbrion_trans.png", name: "Umbrion" },
@@ -447,6 +448,8 @@
         "jahra_trans.png",
         "lethia.png",
         "lethia_trans.png",
+        "leosvargen.png",
+        "leosvargen_trans.png",
         "luna.png",
         "luna_trans.png",
         "madeleine.png",
@@ -480,168 +483,172 @@
 
       // tenantImages[i] 對應 landlordImages[i]；可將 [...allTenantImages] 換成指定檔名陣列。
       const tenantImages = [
-        ["lethia.png", "umbrion.png"], // 0: lethia_trans.png
-        ["erskor.png", "mareia.png"], // 1: erskor_trans.png
-        ["umbrion.png", "oscar.png"], // 2: umbrion_trans.png
-        ["mareia.png", "madeleine.png"], // 3: mareia_trans.png
-        ["oscar.png", "basilisk.png"], // 4: oscar_trans.png
-        ["madeleine.png", "ignacia.png"], // 5: madeleine_trans.png
-        ["basilisk.png", "wukong.png"], // 6: basilisk_trans.png
-        ["ignacia.png", "melissa.png"], // 7: ignacia_trans.png
-        ["vespera.png", "haig.png"], // 8: vespera_trans.png
-        ["sylvie.png", "alikita.png"], // 9: sylvie_trans.png
-        ["finn.png", "williams.png"], // 10: finn_trans.png
-        ["wukong.png", "luna.png"], // 11: wukong_trans.png
-        ["haig.png", "yorhm.png"], // 12: haig_trans.png
-        ["williams.png", "geester.png"], // 13: williams_trans.png
-        ["melissa.png", "annabelle.png"], // 14: melissa_trans.png
-        ["alikita.png", "freya.png"], // 15: alikita_trans.png
-        ["luna.png", "natalie.png"], // 16: luna_trans.png
-        ["patricia.png", "gaggie.png"], // 17: patricia_trans.png
-        ["yorhm.png", "freya.png"], // 18: yorhm_trans.png
-        ["gaggie.png", "betty.png"], // 19: gaggie_trans.png
-        ["betty.png", "geester.png"], // 20: betty_trans.png
-        ["natalie.png", "mockman.png"], // 21: natalie_trans.png
-        ["geester.png", "natalie.png"], // 22: geester_trans.png
-        ["aylamak.png", "saja.png"], // 23: aylamak_trans.png
-        ["elena.png", "mockman.png"], // 24: elena_trans.png
-        ["vulcan.png", "mockman.png"], // 25: vulcan_trans.png
-        ["aranea.png", "natasha.png"], // 26: aranea_trans.png
-        ["azrael.png", "eloise.png"], // 27: azrael_trans.png
-        ["mockman.png", "phorcys.png"], // 28: mockman_trans.png
-        ["freya.png", "annabelle.png"], // 29: freya_trans.png
-        ["holmes.png", "xiahou.png"], // 30: holmes_trans.png
-        ["eos.png", "russell.png"], // 31: eos_trans.png
-        ["aspen.png", "drake.png"], // 32: aspen_trans.png
-        ["vesa.png", "rogan.png"], // 33: vesa_trans.png
-        ["jahra.png", "ithaqua.png"], // 34: jahra_trans.png
-        ["asmodel.png", "andrea.png"], // 35: asmodel_trans.png
-        ["halora.png", "ignis.png"], // 36: halora_trans.png
-        ["xia.png", "fiona.png"], // 37: xia_trans.png
+        ["leosvargen.png", "erskor.png"], // 0: leosvargen_trans.png
+        ["lethia.png", "umbrion.png"], // 1: lethia_trans.png
+        ["erskor.png", "mareia.png"], // 2: erskor_trans.png
+        ["umbrion.png", "oscar.png"], // 3: umbrion_trans.png
+        ["mareia.png", "madeleine.png"], // 4: mareia_trans.png
+        ["oscar.png", "basilisk.png"], // 5: oscar_trans.png
+        ["madeleine.png", "ignacia.png"], // 6: madeleine_trans.png
+        ["basilisk.png", "wukong.png"], // 7: basilisk_trans.png
+        ["ignacia.png", "melissa.png"], // 8: ignacia_trans.png
+        ["vespera.png", "haig.png"], // 9: vespera_trans.png
+        ["sylvie.png", "alikita.png"], // 10: sylvie_trans.png
+        ["finn.png", "williams.png"], // 11: finn_trans.png
+        ["wukong.png", "luna.png"], // 12: wukong_trans.png
+        ["haig.png", "yorhm.png"], // 13: haig_trans.png
+        ["williams.png", "geester.png"], // 14: williams_trans.png
+        ["melissa.png", "annabelle.png"], // 15: melissa_trans.png
+        ["alikita.png", "freya.png"], // 16: alikita_trans.png
+        ["luna.png", "natalie.png"], // 17: luna_trans.png
+        ["patricia.png", "gaggie.png"], // 18: patricia_trans.png
+        ["yorhm.png", "freya.png"], // 19: yorhm_trans.png
+        ["gaggie.png", "betty.png"], // 20: gaggie_trans.png
+        ["betty.png", "geester.png"], // 21: betty_trans.png
+        ["natalie.png", "mockman.png"], // 22: natalie_trans.png
+        ["geester.png", "natalie.png"], // 23: geester_trans.png
+        ["aylamak.png", "saja.png"], // 24: aylamak_trans.png
+        ["elena.png", "mockman.png"], // 25: elena_trans.png
+        ["vulcan.png", "mockman.png"], // 26: vulcan_trans.png
+        ["aranea.png", "natasha.png"], // 27: aranea_trans.png
+        ["azrael.png", "eloise.png"], // 28: azrael_trans.png
+        ["mockman.png", "phorcys.png"], // 29: mockman_trans.png
+        ["freya.png", "annabelle.png"], // 30: freya_trans.png
+        ["holmes.png", "xiahou.png"], // 31: holmes_trans.png
+        ["eos.png", "russell.png"], // 32: eos_trans.png
+        ["aspen.png", "drake.png"], // 33: aspen_trans.png
+        ["vesa.png", "rogan.png"], // 34: vesa_trans.png
+        ["jahra.png", "ithaqua.png"], // 35: jahra_trans.png
+        ["asmodel.png", "andrea.png"], // 36: asmodel_trans.png
+        ["halora.png", "ignis.png"], // 37: halora_trans.png
+        ["xia.png", "fiona.png"], // 38: xia_trans.png
       ];
 
       // 房客 2～4 各自使用獨立清單，索引同樣對應 landlordImages。
       const tenantImages2 = [
-        ["basilisk_trans.png", "oscar.png"], // 0: lethia_trans.png
-        ["ignacia_trans.png", "madeleine.png"], // 1: erskor_trans.png
-        ["sylvie_trans.png", "mareia.png"], // 2: umbrion_trans.png
-        ["vespera_trans.png", "basilisk.png", "lethia_trans.png"], // 3: mareia_trans.png
-        ["haig_trans.png", "vespera.png"], // 4: oscar_trans.png
-        ["finn_trans.png", "sylvie.png", "mareia_trans.png"], // 5: madeleine_trans.png
-        ["wukong_trans.png", "williams.png", "erskor_trans.png"], // 6: basilisk_trans.png
-        ["williams_trans.png", "natalie.png", "umbrion_trans.png"], // 7: ignacia_trans.png
-        ["betty_trans.png", "freya.png", "madeleine_trans.png"], // 8: vespera_trans.png
-        ["melissa_trans.png", "luna.png", "oscar_trans.png"], // 9: sylvie_trans.png
-        ["geester_trans.png", "natalie.png", "basilisk_trans.png"], // 10: finn_trans.png
-        ["azrael_trans.png", "alikita.png", "ignacia_trans.png"], // 11: wukong_trans.png
-        ["asmodel_trans.png", "melissa.png", "vespera_trans.png"], // 12: haig_trans.png
-        ["patricia_trans.png", "aranea.png", "sylvie_trans.png"], // 13: williams_trans.png
-        ["elena_trans.png", "waldeck.png", "finn_trans.png"], // 14: melissa_trans.png
-        ["betty_trans.png", "azrael.png", "wukong_trans.png"], // 15: alikita_trans.png
-        ["yorhm_trans.png", "gaggie.png", "williams_trans.png"], // 16: luna_trans.png
-        ["natalie_trans.png", "yorhm.png", "haig_trans.png"], // 17: patricia_trans.png
-        ["geester_trans.png", "aylamak.png", "melissa_trans.png"], // 18: yorhm_trans.png
-        ["jahra_trans.png", "freya.png", "alikita_trans.png"], // 19: gaggie_trans.png
-        ["azrael_trans.png", "elena.png", "patricia_trans.png"], // 20: betty_trans.png
-        ["geester_trans.png", "betty.png", "luna_trans.png"], // 21: natalie_trans.png
-        ["azrael_trans.png", "vulcan.png", "gaggie_trans.png"], // 22: geester_trans.png
-        ["holmes_trans.png", "vulcan.png", "yorhm_trans.png"], // 23: aylamak_trans.png
-        ["aspen_trans.png", "aranea.png", "betty_trans.png"], // 24: elena_trans.png
-        ["eos_trans.png", "andrea.png", "geester_trans.png"], // 25: vulcan_trans.png
-        ["vesa_trans.png", "azrael.png", "elena_trans.png"], // 26: aranea_trans.png
-        ["xia_trans.png", "annabelle.png", "vulcan_trans.png"], // 27: azrael_trans.png
-        ["xia_trans.png", "onkirimaru.png", "aranea_trans.png"], // 28: mockman_trans.png
-        ["vesa_trans.png", "waldeck.png", "azrael_trans.png"], // 29: freya_trans.png
-        ["xia_trans.png", "annabelle.png", "mockman_trans.png"], // 30: holmes_trans.png
-        ["vesa_trans.png", "annabelle.png", "holmes_trans.png"], // 31: eos_trans.png
-        ["halora_trans.png", "carrie.png", "mockman_trans.png"], // 32: aspen_trans.png
-        ["xia_trans.png", "xiahou.png", "freya_trans.png"], // 33: vesa_trans.png
-        ["halora_trans.png", "tix.png", "holmes_trans.png"], // 34: jahra_trans.png
-        ["jahra_trans.png", "russell.png", "eos_trans.png"], // 35: asmodel_trans.png
-        ["asmodel_trans.png", "waldeck.png", "freya_trans.png"], // 36: halora_trans.png
-        ["halora_trans.png", "sherlock.png", "aspen_trans.png"], // 37: xia_trans.png
+        ["madeleine_trans.png", "ignacia.png"], // 0: leosvargen_trans.png
+        ["basilisk_trans.png", "oscar.png"], // 1: lethia_trans.png
+        ["ignacia_trans.png", "madeleine.png"], // 2: erskor_trans.png
+        ["sylvie_trans.png", "mareia.png"], // 3: umbrion_trans.png
+        ["vespera_trans.png", "basilisk.png", "lethia_trans.png"], // 4: mareia_trans.png
+        ["haig_trans.png", "vespera.png"], // 5: oscar_trans.png
+        ["finn_trans.png", "sylvie.png", "mareia_trans.png"], // 6: madeleine_trans.png
+        ["wukong_trans.png", "williams.png", "erskor_trans.png"], // 7: basilisk_trans.png
+        ["williams_trans.png", "natalie.png", "umbrion_trans.png"], // 8: ignacia_trans.png
+        ["betty_trans.png", "freya.png", "madeleine_trans.png"], // 9: vespera_trans.png
+        ["melissa_trans.png", "luna.png", "oscar_trans.png"], // 10: sylvie_trans.png
+        ["geester_trans.png", "natalie.png", "basilisk_trans.png"], // 11: finn_trans.png
+        ["azrael_trans.png", "alikita.png", "ignacia_trans.png"], // 12: wukong_trans.png
+        ["asmodel_trans.png", "melissa.png", "vespera_trans.png"], // 13: haig_trans.png
+        ["patricia_trans.png", "aranea.png", "sylvie_trans.png"], // 14: williams_trans.png
+        ["elena_trans.png", "waldeck.png", "finn_trans.png"], // 15: melissa_trans.png
+        ["betty_trans.png", "azrael.png", "wukong_trans.png"], // 16: alikita_trans.png
+        ["yorhm_trans.png", "gaggie.png", "williams_trans.png"], // 17: luna_trans.png
+        ["natalie_trans.png", "yorhm.png", "haig_trans.png"], // 18: patricia_trans.png
+        ["geester_trans.png", "aylamak.png", "melissa_trans.png"], // 19: yorhm_trans.png
+        ["jahra_trans.png", "freya.png", "alikita_trans.png"], // 20: gaggie_trans.png
+        ["azrael_trans.png", "elena.png", "patricia_trans.png"], // 21: betty_trans.png
+        ["geester_trans.png", "betty.png", "luna_trans.png"], // 22: natalie_trans.png
+        ["azrael_trans.png", "vulcan.png", "gaggie_trans.png"], // 23: geester_trans.png
+        ["holmes_trans.png", "vulcan.png", "yorhm_trans.png"], // 24: aylamak_trans.png
+        ["aspen_trans.png", "aranea.png", "betty_trans.png"], // 25: elena_trans.png
+        ["eos_trans.png", "andrea.png", "geester_trans.png"], // 26: vulcan_trans.png
+        ["vesa_trans.png", "azrael.png", "elena_trans.png"], // 27: aranea_trans.png
+        ["xia_trans.png", "annabelle.png", "vulcan_trans.png"], // 28: azrael_trans.png
+        ["xia_trans.png", "onkirimaru.png", "aranea_trans.png"], // 29: mockman_trans.png
+        ["vesa_trans.png", "waldeck.png", "azrael_trans.png"], // 30: freya_trans.png
+        ["xia_trans.png", "annabelle.png", "mockman_trans.png"], // 31: holmes_trans.png
+        ["vesa_trans.png", "annabelle.png", "holmes_trans.png"], // 32: eos_trans.png
+        ["halora_trans.png", "carrie.png", "mockman_trans.png"], // 33: aspen_trans.png
+        ["xia_trans.png", "xiahou.png", "freya_trans.png"], // 34: vesa_trans.png
+        ["halora_trans.png", "tix.png", "holmes_trans.png"], // 35: jahra_trans.png
+        ["jahra_trans.png", "russell.png", "eos_trans.png"], // 36: asmodel_trans.png
+        ["asmodel_trans.png", "waldeck.png", "freya_trans.png"], // 37: halora_trans.png
+        ["halora_trans.png", "sherlock.png", "aspen_trans.png"], // 38: xia_trans.png
       ];
 
       const tenantImages3 = [
-        ["basilisk.png"], // 0: lethia_trans.png
-        ["ignacia.png"], // 1: erskor_trans.png
-        ["sylvie.png"], // 2: umbrion_trans.png
-        ["vespera.png"], // 3: mareia_trans.png
-        ["haig.png"], // 4: oscar_trans.png
-        ["finn.png"], // 5: madeleine_trans.png
-        ["finn.png"], // 6: basilisk_trans.png
-        ["williams.png"], // 7: ignacia_trans.png
-        ["betty.png"], // 8: vespera_trans.png
-        ["melissa.png"], // 9: sylvie_trans.png
-        ["geester.png"], // 10: finn_trans.png
-        ["azrael.png"], // 11: wukong_trans.png
-        ["asmodel.png"], // 12: haig_trans.png
-        ["patricia.png"], // 13: williams_trans.png
-        ["elena.png"], // 14: melissa_trans.png
-        ["betty.png"], // 15: alikita_trans.png
-        ["yorhm.png"], // 16: luna_trans.png
-        ["natalie.png"], // 17: patricia_trans.png
-        ["geester.png"], // 18: yorhm_trans.png
-        ["aylamak.png"], // 19: gaggie_trans.png
-        ["azrael.png", "yorhm.png"], // 20: betty_trans.png
-        ["eos.png", "aylamak.png"], // 21: natalie_trans.png
-        ["azrael.png", "gaggie.png"], // 22: geester_trans.png
-        ["fiona.png", "geester.png"], // 23: aylamak_trans.png
-        ["vulcan.png", "annabelle.png"], // 24: elena_trans.png
-        ["azrael.png", "tussilago.png"], // 25: vulcan_trans.png
-        ["freya.png", "annabelle.png"], // 26: aranea_trans.png
-        ["natasha.png", "holmes.png"], // 27: azrael_trans.png
-        ["eloise.png", "freya.png"], // 28: mockman_trans.png
-        ["xiahou.png", "gloria.png"], // 29: freya_trans.png
-        ["saja.png", "eos.png"], // 30: holmes_trans.png
-        ["xiahou.png", "natasha.png"], // 31: eos_trans.png
-        ["onkirimaru.png", "amenra.png"], // 32: aspen_trans.png
-        ["flora.png", "aranea.png"], // 33: vesa_trans.png
-        ["eloise.png", "annabelle.png"], // 34: jahra_trans.png
-        ["tussilago.png", "saja.png"], // 35: asmodel_trans.png
-        ["gloria.png", "morax.png"], // 36: halora_trans.png
-        ["onkirimaru.png", "inosuke.png"], // 37: xia_trans.png
+        ["madeleine.png"], // 0: leosvargen_trans.png
+        ["basilisk.png"], // 1: lethia_trans.png
+        ["ignacia.png"], // 2: erskor_trans.png
+        ["sylvie.png"], // 3: umbrion_trans.png
+        ["vespera.png"], // 4: mareia_trans.png
+        ["haig.png"], // 5: oscar_trans.png
+        ["finn.png"], // 6: madeleine_trans.png
+        ["finn.png"], // 7: basilisk_trans.png
+        ["williams.png"], // 8: ignacia_trans.png
+        ["betty.png"], // 9: vespera_trans.png
+        ["melissa.png"], // 10: sylvie_trans.png
+        ["geester.png"], // 11: finn_trans.png
+        ["azrael.png"], // 12: wukong_trans.png
+        ["asmodel.png"], // 13: haig_trans.png
+        ["patricia.png"], // 14: williams_trans.png
+        ["elena.png"], // 15: melissa_trans.png
+        ["betty.png"], // 16: alikita_trans.png
+        ["yorhm.png"], // 17: luna_trans.png
+        ["natalie.png"], // 18: patricia_trans.png
+        ["geester.png"], // 19: yorhm_trans.png
+        ["aylamak.png"], // 20: gaggie_trans.png
+        ["azrael.png", "yorhm.png"], // 21: betty_trans.png
+        ["eos.png", "aylamak.png"], // 22: natalie_trans.png
+        ["azrael.png", "gaggie.png"], // 23: geester_trans.png
+        ["fiona.png", "geester.png"], // 24: aylamak_trans.png
+        ["vulcan.png", "annabelle.png"], // 25: elena_trans.png
+        ["azrael.png", "tussilago.png"], // 26: vulcan_trans.png
+        ["freya.png", "annabelle.png"], // 27: aranea_trans.png
+        ["natasha.png", "holmes.png"], // 28: azrael_trans.png
+        ["eloise.png", "freya.png"], // 29: mockman_trans.png
+        ["xiahou.png", "gloria.png"], // 30: freya_trans.png
+        ["saja.png", "eos.png"], // 31: holmes_trans.png
+        ["xiahou.png", "natasha.png"], // 32: eos_trans.png
+        ["onkirimaru.png", "amenra.png"], // 33: aspen_trans.png
+        ["flora.png", "aranea.png"], // 34: vesa_trans.png
+        ["eloise.png", "annabelle.png"], // 35: jahra_trans.png
+        ["tussilago.png", "saja.png"], // 36: asmodel_trans.png
+        ["gloria.png", "morax.png"], // 37: halora_trans.png
+        ["onkirimaru.png", "inosuke.png"], // 38: xia_trans.png
       ];
 
       const tenantImages4 = [
-        ["oscar_trans.png"], // 0: lethia_trans.png
-        ["umbrion_trans.png"], // 1: erskor_trans.png
-        ["madeleine_trans.png"], // 2: umbrion_trans.png
-        ["ignacia_trans.png"], // 3: mareia_trans.png
-        ["melissa_trans.png"], // 4: oscar_trans.png
-        ["basilisk_trans.png", "lethia_trans.png"], // 5: madeleine_trans.png
-        ["sylvie_trans.png"], // 6: basilisk_trans.png
-        ["finn_trans.png"], // 7: ignacia_trans.png
-        ["williams_trans.png", "erskor_trans.png"], // 8: vespera_trans.png
-        ["haig_trans.png"], // 9: sylvie_trans.png
-        ["luna_trans.png"], // 10: finn_trans.png
-        ["yorhm_trans.png", "umbrion_trans.png"], // 11: wukong_trans.png
-        ["jahra_trans.png"], // 12: haig_trans.png
-        ["asmodel_trans.png", "madeleine_trans.png"], // 13: williams_trans.png
-        ["vesa_trans.png", "mareia_trans.png"], // 14: melissa_trans.png
-        ["aranea_trans.png", "basilisk_trans.png"], // 15: alikita_trans.png
-        ["betty_trans.png", "vespera_trans.png", "oscar_trans.png"], // 16: luna_trans.png
-        ["aylamak_trans.png", "sylvie_trans.png", "ignacia_trans.png"], // 17: patricia_trans.png
-        ["natalie_trans.png", "alikita_trans.png", "finn_trans.png"], // 18: yorhm_trans.png
-        ["aylamak_trans.png", "vulcan.png", "wukong_trans.png"], // 19: gaggie_trans.png
-        ["aranea_trans.png", "natalie.png", "williams_trans.png"], // 20: betty_trans.png
-        ["vulcan_trans.png", "melissa_trans.png", "gaggie_trans.png"], // 21: natalie_trans.png
-        ["elena_trans.png", "yorhm_trans.png", "haig_trans.png"], // 22: geester_trans.png
-        ["xia_trans.png", "elena.png", "luna_trans.png"], // 23: aylamak_trans.png
-        ["vesa_trans.png", "azrael.png", "patricia_trans.png"], // 24: elena_trans.png
-        ["asmodel_trans.png", "aranea.png", "natalie_trans.png"], // 25: vulcan_trans.png
-        ["halora_trans.png", "elena.png", "betty_trans.png"], // 26: aranea_trans.png
-        ["freya_trans.png", "aranea.png", "geester_trans.png"], // 27: azrael_trans.png
-        ["jahra_trans.png", "saja.png", "aylamak_trans.png"], // 28: mockman_trans.png
-        ["asmodel_trans.png", "eos.png", "natalie_trans.png"], // 29: freya_trans.png
-        ["eos_trans.png", "azrael.png", "aylamak_trans.png"], // 30: holmes_trans.png
-        ["aspen_trans.png", "vulcan.png", "vulcan_trans.png"], // 31: eos_trans.png
-        ["asmodel_trans.png", "mockman.png", "elena_trans.png"], // 32: aspen_trans.png
-        ["jahra_trans.png", "freya.png", "aranea_trans.png"], // 33: vesa_trans.png
-        ["xia_trans.png", "holmes.png", "elena_trans.png"], // 34: jahra_trans.png
-        ["halora_trans.png", "eos.png", "vulcan_trans.png"], // 35: asmodel_trans.png
-        ["jahra_trans.png", "delacium.png", "aranea_trans.png"], // 36: halora_trans.png
-        ["asmodel_trans.png", "gloria.png", "azrael_trans.png"], // 37: xia_trans.png
+        ["mareia_trans.png"], // 0: leosvargen_trans.png
+        ["oscar_trans.png"], // 1: lethia_trans.png
+        ["umbrion_trans.png"], // 2: erskor_trans.png
+        ["madeleine_trans.png"], // 3: umbrion_trans.png
+        ["ignacia_trans.png"], // 4: mareia_trans.png
+        ["melissa_trans.png"], // 5: oscar_trans.png
+        ["basilisk_trans.png", "lethia_trans.png"], // 6: madeleine_trans.png
+        ["sylvie_trans.png"], // 7: basilisk_trans.png
+        ["finn_trans.png"], // 8: ignacia_trans.png
+        ["williams_trans.png", "erskor_trans.png"], // 9: vespera_trans.png
+        ["haig_trans.png"], // 10: sylvie_trans.png
+        ["luna_trans.png"], // 11: finn_trans.png
+        ["yorhm_trans.png", "umbrion_trans.png"], // 12: wukong_trans.png
+        ["jahra_trans.png"], // 13: haig_trans.png
+        ["asmodel_trans.png", "madeleine_trans.png"], // 14: williams_trans.png
+        ["vesa_trans.png", "mareia_trans.png"], // 15: melissa_trans.png
+        ["aranea_trans.png", "basilisk_trans.png"], // 16: alikita_trans.png
+        ["betty_trans.png", "vespera_trans.png", "oscar_trans.png"], // 17: luna_trans.png
+        ["aylamak_trans.png", "sylvie_trans.png", "ignacia_trans.png"], // 18: patricia_trans.png
+        ["natalie_trans.png", "alikita_trans.png", "finn_trans.png"], // 19: yorhm_trans.png
+        ["aylamak_trans.png", "vulcan.png", "wukong_trans.png"], // 20: gaggie_trans.png
+        ["aranea_trans.png", "natalie.png", "williams_trans.png"], // 21: betty_trans.png
+        ["vulcan_trans.png", "melissa_trans.png", "gaggie_trans.png"], // 22: natalie_trans.png
+        ["elena_trans.png", "yorhm_trans.png", "haig_trans.png"], // 23: geester_trans.png
+        ["xia_trans.png", "elena.png", "luna_trans.png"], // 24: aylamak_trans.png
+        ["vesa_trans.png", "azrael.png", "patricia_trans.png"], // 25: elena_trans.png
+        ["asmodel_trans.png", "aranea.png", "natalie_trans.png"], // 26: vulcan_trans.png
+        ["halora_trans.png", "elena.png", "betty_trans.png"], // 27: aranea_trans.png
+        ["freya_trans.png", "aranea.png", "geester_trans.png"], // 28: azrael_trans.png
+        ["jahra_trans.png", "saja.png", "aylamak_trans.png"], // 29: mockman_trans.png
+        ["asmodel_trans.png", "eos.png", "natalie_trans.png"], // 30: freya_trans.png
+        ["eos_trans.png", "azrael.png", "aylamak_trans.png"], // 31: holmes_trans.png
+        ["aspen_trans.png", "vulcan.png", "vulcan_trans.png"], // 32: eos_trans.png
+        ["asmodel_trans.png", "mockman.png", "elena_trans.png"], // 33: aspen_trans.png
+        ["jahra_trans.png", "freya.png", "aranea_trans.png"], // 34: vesa_trans.png
+        ["xia_trans.png", "holmes.png", "elena_trans.png"], // 35: jahra_trans.png
+        ["halora_trans.png", "eos.png", "vulcan_trans.png"], // 36: asmodel_trans.png
+        ["jahra_trans.png", "delacium.png", "aranea_trans.png"], // 37: halora_trans.png
+        ["asmodel_trans.png", "gloria.png", "azrael_trans.png"], // 38: xia_trans.png
       ];
 
       const tenantConfigurations = [
